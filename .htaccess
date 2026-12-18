@@ -1,0 +1,47 @@
+# DOSTED MARKET - Production Apache Configuration (InfinityFree Ready)
+
+# Disable directory browsing
+Options -Indexes
+
+# UTF-8 default encoding
+AddDefaultCharset UTF-8
+
+# PWA Web App Manifest MIME type
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+# Block direct browser access to hidden dotfiles (.env, .git, .htaccess, .user.ini),
+# SQL dumps, backups, logs, scripts, and configuration files
+<FilesMatch "(^\.|^#.*#|\.(bak|conf|config|dist|env|fla|git|inc|ini|log|md|ps1|psd|sh|sql|sw[op]|yml|yaml))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Protect sensitive folders/dotfiles and enforce HTTPS
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct browser access to internal folders
+    RewriteRule ^(includes|database)(/|$) - [F,L,NC]
+
+    # Block direct access to .git, .env, and other dotfiles (allow .well-known for SSL verification)
+    RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+    RewriteRule (^|/)\. - [F,L]
+
+    # Enforce HTTPS on live domains (exempt localhost/127.0.0.1 & .well-known SSL checks)
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$ [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteCond %{HTTP:CF-Visitor} !'"scheme":"https"' [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Custom 404 Error Page
+ErrorDocument 404 /404.php

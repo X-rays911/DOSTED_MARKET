@@ -1,0 +1,17 @@
+User-agent: *
+Disallow: /includes/
+Disallow: /database/
+Disallow: /cart.php
+Disallow: /checkout.php
+Disallow: /dashboard.php
+Disallow: /orders.php
+Disallow: /order_details.php
+Disallow: /order_success.php
+Disallow: /product_add.php
+Disallow: /product_edit.php
+Disallow: /product_delete.php
+
+Allow: /
+Allow: /index.php
+Allow: /product.php
+Allow: /track.php

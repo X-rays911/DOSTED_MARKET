@@ -1,0 +1,17 @@
+# Secrets & environment config
+.env
+.env.*
+!.env.example
+
+# Deployment build artifacts
+deploy/
+*.zip
+
+# User uploads
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
